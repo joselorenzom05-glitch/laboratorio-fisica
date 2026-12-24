@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Laboratorio de física 3D</title>
-<meta name="description" content="Laboratorio de física interactivo en 3D: péndulos, ondas, mecánica, electromagnetismo, cuántica, gravedad y agujeros negros.">
+<meta name="description" content="Laboratorio de física interactivo en 3D con 27 simulaciones: péndulos, ondas, óptica, constructor de sistemas mecánicos, electromagnetismo, mecánica cuántica, baterías de ion-litio, cristales y rayos X, dinámica molecular, túnel de viento, N cuerpos, sistema solar, agujeros negros y su fusión. Tiene recorridos guiados, retos, enlaces para compartir, foto, video y versión en inglés.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Unbounded:wght@500..800&display=swap">
 <style>
@@ -30,6 +30,7 @@ button:disabled{opacity:.4;pointer-events:none}
 #hero{position:relative;min-height:min(620px,82vh);display:grid;align-content:end;padding:clamp(24px,5vw,64px);overflow:hidden;isolation:isolate}
 #hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:80% 50%;z-index:-2}
 #hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#0b0912 2%,#0b0912b0 34%,#0b091200 72%)}
+#hero .idi{position:absolute;right:clamp(16px,5vw,64px);top:20px;display:flex;align-items:center;gap:9px;background:#0b0912b8;border-radius:99px;font-size:15px}#hero .idi:hover{background:#2a2540}
 #hero h1{font:700 clamp(30px,5.4vw,60px)/1.05 var(--t);margin:0 0 14px;max-width:13ch;letter-spacing:-.02em}
 #hero p{font-size:clamp(17px,1.7vw,20px);margin:0 0 24px;max-width:44ch;color:#e2dcef}
 #hero div{display:flex;gap:12px;flex-wrap:wrap}
@@ -56,9 +57,10 @@ button:disabled{opacity:.4;pointer-events:none}
 .card p{margin:0;padding:0 18px 18px;font-size:15.5px;line-height:1.45;color:#d3cde2}
 </style>
 <div id="inicio" class="scr">
-<section id="hero"><img src="img/portada.webp" alt=""><h1>Laboratorio de física 3D</h1><p>Elige un experimento, mueve los controles y mira qué pasa. No necesitas saber física para empezar.</p><div id="arranque"></div></section>
+<section id="hero"><button class="idi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>English</b></button><img src="img/portada.webp" alt=""><h1>Laboratorio de física 3D</h1><p>Elige un experimento, mueve los controles y mira qué pasa. No necesitas saber física para empezar.</p><div id="arranque"></div></section>
 <nav id="chips" aria-label="Áreas"></nav>
 <div id="areas"></div>
+<section id="retos"></section>
 </div>
 
 <style>
@@ -133,18 +135,35 @@ details.mas summary{display:flex;align-items:center;gap:8px;min-height:44px;font
 #ext textarea{padding:10px;min-height:110px;font-size:14px}#ext label:has([type=checkbox]){display:flex;align-items:center;gap:11px;min-height:46px;font-size:15px}
 .list{display:grid;gap:6px;margin:0 0 9px}.list button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 12px;font-size:15px}.list button:hover{transform:translateX(4px)}.list button[aria-pressed=true]{background:var(--acc);color:var(--on)}.list button[aria-pressed=true] small{color:inherit}.list i{width:14px;height:14px;border-radius:50%;flex:none}.list small{margin-left:auto;color:var(--dim);font-size:13.5px;text-align:right}
 fieldset{border:0;background:#0000003d;border-radius:16px;margin:0 0 12px;padding:13px 14px 15px;animation:abre .24s ease-out}@keyframes abre{from{transform:translateY(-6px);opacity:0}}
+label.file{display:flex!important;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:8px 14px;border-radius:12px;background:var(--up);font-weight:600;font-size:15px;cursor:pointer;margin:0 0 9px;text-align:center;transition:background .18s,transform .16s}label.file:hover{background:var(--up2);transform:translateY(-2px)}label.file input{position:absolute;width:1px!important;height:1px;min-height:0!important;padding:0!important;opacity:0}label.file:focus-within{outline:3px solid #fff}
 legend{float:left;width:100%;font-weight:700;font-size:16px;margin-bottom:7px}legend+*{clear:both}.del{color:#ffb0a6}.hint{font-size:14.5px;color:var(--dim);margin:10px 0 6px}
 @media(max-width:1060px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 304px}#rail{grid-column:1/-1;flex-direction:row;padding:8px 10px 0;overflow-x:auto}#rail button{display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 13px;flex:none;font-size:14.5px}#rail svg{width:22px;height:22px}#stage{margin-left:10px}#bar label span:first-child,#bar .tx{display:none}#hud dd{font-size:17px}}
 @media(max-width:860px){#step{display:none!important}#bar input{width:58px}#bar label{padding:0 10px}#bar{gap:6px}#bar #play{min-width:0;padding:0 18px 0 15px}}
 @media(max-width:660px){#app{grid-template:auto minmax(0,1.15fr) minmax(0,1fr)/minmax(0,1fr)}#stage{margin:8px 8px 0}#pan{padding:8px}#cab{padding:13px 15px}#cab h1{font-size:18px;margin-bottom:4px}#cab p{font-size:15px}#exps{padding:10px}#hud{top:56px;left:10px;right:10px;max-width:none;grid-auto-flow:column;justify-content:start}#hud div:nth-child(3){display:none}#hud dd{font-size:15.5px}#bar{bottom:10px;gap:6px}#bar #play{min-width:0;min-height:48px;padding:0 17px}#step{display:none!important}#bar input{width:62px}#bar label{padding:0 10px}#stage #plotbox{bottom:68px;left:8px;right:8px}#cont{padding-top:12px}}
+#util{position:absolute;right:14px;top:68px;display:grid;gap:7px;justify-items:end;z-index:3}
+#util button{display:flex;align-items:center;flex-direction:row-reverse;gap:0;background:#100d1ab8;min-height:44px;min-width:44px;padding:0 11px;border-radius:99px;font-size:15px}#util b{max-width:0;overflow:hidden;white-space:nowrap;font-weight:600;transition:max-width .25s,margin .25s}#util button:hover b,#util button:focus-visible b,#util .rec b{max-width:110px;margin-right:8px}#util button:hover{background:#38314f}#util [aria-pressed=true]{background:var(--acc);color:var(--on)}#util .rec{background:#e5383b}
+#tour{position:absolute;left:14px;bottom:88px;width:min(370px,calc(100% - 28px));background:var(--pan);border-radius:18px;padding:17px 18px;z-index:5;animation:abre .24s ease-out}#tour h3{font:600 17px/1.25 var(--t);margin:9px 40px 6px 0}#tour p{margin:0;font-size:16.5px;line-height:1.5}#t-r{margin-top:10px!important;padding:11px 13px;border-radius:12px;background:var(--up)}#t-res{margin-top:12px}#tour .row{justify-content:flex-end}
+#t-x{position:absolute;right:8px;top:8px;background:none;min-width:44px;display:grid;place-items:center;padding:0}.pts{display:flex;gap:5px}.pts i{width:22px;height:5px;border-radius:9px;background:#ffffff2b}.pts .s{background:var(--acc)}
+.marca{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+#aviso{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:7;margin:0;background:#fff;color:#16121f;font-weight:600;border-radius:14px;padding:12px 18px;max-width:min(460px,90%);text-align:center;animation:abre .2s ease-out}
+#liga{position:absolute;inset:auto 14px 88px;z-index:8;background:var(--pan);border-radius:18px;padding:16px;max-width:520px;margin:auto}#liga p{margin:0 0 8px}#liga textarea{width:100%;background:var(--up);border:0;border-radius:11px;padding:10px;font-size:13px;margin-bottom:8px}
+#reto{background:var(--up);border-radius:16px;padding:12px 14px;margin-top:10px;flex:none;max-height:46%;overflow:auto}#reto .rt{display:flex;justify-content:space-between;align-items:center;margin:-6px -8px 0 0}#reto small{font-weight:700;font-size:13.5px;color:var(--acc)}#r-x{background:none;min-width:40px;min-height:40px;padding:0;display:grid;place-items:center}#reto b{font:600 16px/1.25 var(--t)}#reto p{margin:5px 0 9px;font-size:15px;line-height:1.4}#reto .pi{background:#0000003d;border-radius:11px;padding:8px 11px;margin:7px 0 0}#reto .row{margin-top:9px}
+#reto progress{display:block;width:100%;height:9px;border:0;border-radius:9px;overflow:hidden;background:#ffffff24}#reto progress::-webkit-progress-bar{background:#ffffff24}#reto progress::-webkit-progress-value{background:var(--acc);border-radius:9px;transition:width .3s}#reto progress::-moz-progress-bar{background:var(--acc)}
+.conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9}.conf i{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;animation:cae 2.6s cubic-bezier(.3,.2,.6,1) forwards}@keyframes cae{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+#retos{padding:clamp(34px,5vw,70px) clamp(16px,5vw,64px);scroll-margin-top:60px}#retos>*{max-width:1240px;margin-inline:auto}#retos header{display:flex;gap:16px;align-items:center;margin-bottom:22px}#retos header svg{width:50px;height:50px;color:#ffc83d;stroke-width:1.8}#retos h2{font:700 clamp(23px,3vw,36px)/1.08 var(--t);margin:0}#retos header p{margin:4px 0 0;font-size:17px;color:#d3cde2}
+.rets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));gap:14px}.rets button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#1d1930;border-radius:18px;padding:17px 18px 19px;white-space:normal}.rets button:hover{background:#2a2444;transform:translateY(-5px) rotate(-.4deg)}.rets small{background:var(--c);color:var(--on);border-radius:99px;padding:2px 11px;font-size:13.5px;font-weight:700}.rets b{font:600 17px/1.25 var(--t)}.rets span{font-weight:400;font-size:15.5px;line-height:1.45;color:#d3cde2}.rets .ok{background:color-mix(in oklab,var(--c) 24%,#1d1930)}
+@media(max-width:660px){#util{top:auto;bottom:66px;right:10px;grid-auto-flow:column}#util button{background:#1b1728e6}#tour{bottom:62px;left:8px;width:calc(100% - 16px);padding:13px 14px}#aviso{bottom:120px}#reto{max-height:42%;padding:10px 12px}}
 </style>
 <div id="app" inert>
 <nav id="rail" aria-label="Áreas de la física"></nav>
 <main id="stage"><div id="msg">Preparando el laboratorio…</div><div id="lab"></div>
+<div id="util"><button id="b-tour" title="Recorrido guiado"><svg class="i" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><b>Recorrido</b></button><button id="b-com" title="Compartir con un enlace"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><b>Compartir</b></button><button id="b-foto" title="Guardar una foto"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><b>Foto</b></button><button id="b-vid" title="Grabar video"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/></svg><b>Video</b></button><button class="idi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>English</b></button></div>
+<div id="tour" role="dialog" aria-label="Recorrido guiado" hidden></div><p id="aviso" role="status" hidden></p><div id="liga" hidden><p>Copia este enlace:</p><textarea readonly rows="4"></textarea><button>Cerrar</button></div>
 <nav id="exps" aria-label="Experimentos de esta área"></nav><dl id="hud"></dl>
 <div id="bar"><button id="reset" title="Reiniciar" aria-label="Reiniciar"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.5 4"/></svg><span class="tx">Reiniciar</span></button><button id="play" class="go"></button><button id="step" title="Avanzar un paso" aria-label="Avanzar un paso"><svg class="i" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM19 5v14"/></svg></button><label title="Velocidad"><span>Velocidad</span><input id="speed" type="range" min="-3" max="3" step="0.5" value="0" aria-label="Velocidad"><span id="spv">1×</span></label><button id="cam" title="Centrar la vista" aria-label="Centrar la vista"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2"/></svg></button></div></main>
 <aside id="pan">
 <header id="cab"><h1 id="name"></h1><p id="corto"></p></header>
+<div id="reto" hidden></div>
 <div id="tabs" role="tablist"><button role="tab" data-t="jugar">Jugar</button><button role="tab" data-t="armar">Armar</button><button role="tab" data-t="medir">Medir</button><button role="tab" data-t="saber">Aprender</button></div>
 <div id="cont">
 <section data-s="jugar"><h2>Prueba esto</h2><div id="try"></div><h2>Muévele tú</h2><div id="par"></div><div class="row"><button id="orig">Volver a los valores iniciales</button></div></section>
@@ -152,16 +171,26 @@ legend{float:left;width:100%;font-weight:700;font-size:16px;margin-bottom:7px}le
 <section data-s="medir"><h2>Mediciones en vivo</h2><dl id="read"></dl><div id="plotbox"><h2 id="plt"></h2><canvas id="plot"></canvas><div id="key"></div><div class="row"><button id="big">Ver en grande</button><button id="exp">Exportar datos</button></div></div></section>
 <section data-s="saber"><div class="paso"><b><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Fíjate en esto</b><span id="mira"></span></div><h2>Qué está pasando</h2><p id="txt"></p><h2>La ecuación</h2><div id="eq"></div><dl id="sim"></dl></section>
 </div></aside></div>
-<script src="three.min.js"></script>
-<script src="guia.js"></script>
-<script src="nucleo.js"></script>
-<script src="motor.js"></script>
-<script src="mecanica.js"></script>
-<script src="constructor.js"></script>
-<script src="campos.js"></script>
-<script src="cuantica.js"></script>
-<script src="gravedad.js"></script>
-<script src="ncuerpos.js"></script>
-<script src="relatividad.js"></script>
+<script src="three.min.js?v=3"></script>
+<script src="guia.js?v=3"></script>
+<script src="nucleo.js?v=3"></script>
+<script src="idioma.js?v=3"></script>
+<script src="recorridos.js?v=3"></script>
+<script src="pagina.js?v=3"></script>
+<script src="motor.js?v=3"></script>
+<script src="mecanica.js?v=3"></script>
+<script src="constructor.js?v=3"></script>
+<script src="campos.js?v=3"></script>
+<script src="cuantica.js?v=3"></script>
+<script src="elementos.js?v=3"></script>
+<script src="nucleo2.js?v=3"></script>
+<script src="optica.js?v=3"></script>
+<script src="materiales.js?v=3"></script>
+<script src="calor.js?v=3"></script>
+<script src="gravedad.js?v=3"></script>
+<script src="ncuerpos.js?v=3"></script>
+<script src="lente.js?v=3"></script>
+<script src="relatividad.js?v=3"></script>
+<script src="fusion.js?v=3"></script>
 <script>Lab.start()</script>
 </body></html>

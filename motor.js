@@ -40,6 +40,10 @@ function line(max,c,w=2,{fade=0,op=1,add=false}={}){
  m.push=(x,y,z)=>{if(m.n===max){arr.copyWithin(0,3);m.n--}arr[m.n*3]=x;arr[m.n*3+1]=y;arr[m.n*3+2]=z;m.n++;sync()};
  m.all=(k,fn)=>{for(let i=0;i<k;i++){const q=fn(i);arr[i*3]=q[0];arr[i*3+1]=q[1];arr[i*3+2]=q[2]}m.n=k;sync();return m};
  m.clear=()=>{m.n=0;sync()};sync();return m}
+// Muchos segmentos sueltos, cada uno con su color; se suman como la luz
+function segs(max,w=2){const g=new T.InstancedBufferGeometry(),A=['a','b','c'].map(()=>new T.InstancedBufferAttribute(new Float32Array(max*3),3));g.setAttribute('position',new T.Float32BufferAttribute([0,-1,0,1,-1,0,1,1,0,0,1,0],3));g.setIndex([0,1,2,0,2,3]);['a','b','c'].forEach((k,i)=>g.setAttribute(k,A[i]));g.instanceCount=0;
+ const m=put(new T.Mesh(g,new T.ShaderMaterial({vertexShader:lineVS.replace('varying float al;','attribute vec3 c;varying float al;varying vec3 cc;').replace('void main(){','void main(){cc=c;'),fragmentShader:'varying vec3 cc;void main(){gl_FragColor=vec4(cc,1.);}',uniforms:{res:{value:resV},w:{value:w*dprNow},n:{value:0},fade:{value:0}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending})));m.frustumCulled=false;m.n=0;
+ m.clear=()=>{m.n=0};m.push=(...v)=>{if(m.n<max){for(let k=0;k<3;k++)A[k].array.set(v.slice(3*k,3*k+3),3*m.n);m.n++}};m.done=()=>{g.instanceCount=m.n;A.forEach(a=>a.needsUpdate=true)};return m}
 let resV,dprNow=1;
 const ring=(r,y,c,w=1.5,op=.8)=>line(129,c,w,{op}).all(129,i=>[r*Math.cos(i*Math.PI/64),y,r*Math.sin(i*Math.PI/64)]);
 function label(txt,c=''){const e=document.createElement('span');e.textContent=txt;e.style.color=c;$('lab').append(e);const l={e,p:V(),dy:14,on:true};labels.push(l);return l}
@@ -90,7 +94,7 @@ function build(){clean();const d=cur;if(d.space)goal.t.set(...(d.cam[3]||[0,0,0]
  if(d.space&&!d.nosky&&(d.g==='Gravedad'||d.g==='Relatividad'||P.c==='dip'))sky();sim=d.make(P)||{};$('stage').classList.toggle('aim',!!sim.aim?.());sim.draw?.();readout();chart()}
 const clone=x=>JSON.parse(JSON.stringify(x));
 const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`,FLE='<path d="M5 12h14M13 6l6 6-6 6"/>';let home=false,tab='jugar',big=false;
-function load(id){const d=defs.find(x=>x.id===id)||defs[0],otra=cur!==d;cur=d;th=Areas[d.g];P=store[d.id]||={};for(const q of d.p)if(!(q.k in P))P[q.k]=q.doc?clone(q.v):q.v;ult[d.g]=d.id;const G=Guia[d.id];
+function load(id){const d=defs.find(x=>x.id===id)||defs[0],otra=cur!==d;if(otra&&cur)Pagina.alCambiar();cur=d;th=Areas[d.g];P=store[d.id]||={};for(const q of d.p)if(!(q.k in P))P[q.k]=q.doc?clone(q.v):q.v;ult[d.g]=d.id;const G=Guia[d.id];
  document.documentElement.style.setProperty('--acc',th.c);
  for(const b of $('rail').children)b.dataset.g===d.g?(b.setAttribute('aria-current','true'),b.scrollIntoView({block:'nearest',inline:'nearest'})):b.removeAttribute('aria-current');
  const L=defs.filter(x=>x.g===d.g);$('exps').innerHTML=L.map(x=>`<a href="#${x.id}"${x===d?' aria-current="page"':''}>${x.n}</a>`).join('');$('exps').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'center'});
@@ -111,11 +115,11 @@ function campo(q){const id='p-'+cur.id+'-'+q.k,v=P[q.k],seg=q.o&&q.o.length<4&&q
  return`<div class="f"><label class="ft" for="${id}"><span>${q.l}</span><output id="${id}-o">${show(q)}</output></label><input id="${id}" data-k="${q.k}" type="range" min="${q.r[0]}" max="${q.r[1]}" step="${q.r[2]}" value="${v}"></div>`}
 function panel(){const x=$('ext'),p=cur.p.filter(q=>!q.doc),n=p.length>7?5:p.length;x.textContent='';x.onclick=x.onchange=null;
  $('par').innerHTML=(cur.acts?.length?`<div class="row" style="margin:0 0 16px">${cur.acts.map((a,i)=>`<button class="go" data-a="${i}">${a[0]}</button>`).join('')}</div>`:'')+p.slice(0,n).map(campo).join('')+(n<p.length?`<details class="mas"${mas?' open':''}><summary>${ic('<path d="M9 5l7 7-7 7"/>')}Más ajustes (${p.length-n})</summary>${p.slice(n).map(campo).join('')}</details>`:'');for(const e of $('par').querySelectorAll('[type=range]'))fill(e);cur.ui?.(x,P)}
-function lista(e,r,k){if(e.children.length!==r.length)e.innerHTML=r.map(()=>'<div><dt></dt><dd></dd></div>').join('');r.forEach((x,i)=>{const d=e.children[i];if(d.firstChild.textContent!==x[0])d.firstChild.textContent=x[0];if(d.lastChild.textContent!==x[1])d.lastChild.textContent=x[1]})}
-function readout(){const r=sim?.read?.()||[];lista($('read'),r);lista($('hud'),r.filter(x=>!/^(Tiempo|\s|Cuerpos$|Estrellas$|Pares)/.test(x[0])).slice(0,3))}
+function lista(e,r,k){if(e.children.length!==r.length)e.innerHTML=r.map(()=>'<div><dt></dt><dd></dd></div>').join('');r.forEach((x,i)=>{x=[Idioma.tr(x[0]),Idioma.tr(x[1])];const d=e.children[i];if(d.firstChild.textContent!==x[0])d.firstChild.textContent=x[0];if(d.lastChild.textContent!==x[1])d.lastChild.textContent=x[1]})}
+function readout(){const r=sim?.read?.()||[];Pagina.tic(r);lista($('read'),r);lista($('hud'),r.filter(x=>!/^(Tiempo|\s|Cuerpos$|Estrellas$|Pares)/.test(x[0])).slice(0,3))}
 const pl=()=>sim?.plot||cur.plot;let hov=null;
 function chart(){const has=pl();$('plotbox').hidden=!has;if(!has)return;const c=$('plot'),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==(w*d|0)||c.height!==(h*d|0)){c.width=w*d;c.height=h*d}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.font='13px Figtree,system-ui,sans-serif';
- if($('plt').textContent!==has.t)$('plt').textContent=has.t;$('exp').hidden=!!sim.curve;
+ {const t=Idioma.tr(has.t);if($('plt').textContent!==t)$('plt').textContent=t}$('exp').hidden=!!sim.curve&&!sim.csv;
  const N=hist.length,rows=hist.slice(-(has.n||N_H)),st=Math.max(1,Math.floor(rows.length/900)),hi_=hov!=null&&rows.length?rows[Math.min(rows.length-1,Math.max(0,Math.round(hov*((has.xy?rows.length:Math.max(rows.length,has.full?0:has.n||N_H))-1))))]:null;
  const key=has.s.map((s,k)=>`<span style="color:${s[1]}">${s[0]}${hi_&&!has.xy?' '+f(hi_[k+1],has.d??2):''}</span>`).join('')+(rows.length>1&&!sim.curve?`<span style="color:#c4b4ae">${hi_?'t = '+f(hi_[0],3):has.xy?'':'t de '+fx(rows[0][0],1)+' a '+fx(rows.at(-1)[0],1)}${has.xy?'':' '+(has.tu??'s')}</span>`:'');if($('key').dataset.k!==key){$('key').dataset.k=key;$('key').innerHTML=key}
  if(sim.curve)return sim.curve(g,w,h);
@@ -124,9 +128,8 @@ function chart(){const has=pl();$('plotbox').hidden=!has;if(!has)return;const c=
  if(has.xy){const[a,b]=rg([1]),X=v=>4+(v-a)/(b-a)*(w-8);g.strokeStyle=has.s[1]?.[1]||HOT;g.beginPath();rows.forEach((q,i)=>{if(i%st)return;i?g.lineTo(X(q[1]),y(q[2])):g.moveTo(X(q[1]),y(q[2]))});g.stroke();const z=rows.at(-1);if(z){g.fillStyle='#fff';g.beginPath();g.arc(X(z[1]),y(z[2]),4,0,7);g.fill()}g.fillStyle='#c4b4ae';const u=f(b,has.d??2);g.fillText(u,w-g.measureText(u).width-2,h-1);g.fillText(f(a,has.d??2),60,h-1)}
  else{const D=Math.max(1,(has.full?rows.length:Math.max(rows.length,has.n||N_H))-1);has.s.forEach((s,k)=>{g.strokeStyle=s[1];g.beginPath();rows.forEach((a,i)=>{if(i%st&&i<rows.length-1)return;const X=i/D*w;i?g.lineTo(X,y(a[k+1],k)):g.moveTo(X,y(a[k+1],k))});g.stroke()});if(hi_){const X=rows.indexOf(hi_)/D*w;g.strokeStyle='#fff8';g.lineWidth=1;g.beginPath();g.moveTo(X,14);g.lineTo(X,h-14);g.stroke();g.fillStyle='#fff';ks.forEach(k=>{g.beginPath();g.arc(X,y(hi_[k],k-1),3.5,0,7);g.fill()})}}
  g.fillStyle='#c4b4ae';if(sep){g.fillText('cada curva con su propia escala',2,11);return}g.fillText(f(hi,has.d??1)+(has.u?' '+has.u:''),2,11);g.fillText(Math.abs(lo)<(hi-lo)*.005?'0':f(lo,has.d??1),2,h-1)}
-function csv(){const has=pl(),q=x=>{const d=document.createElement('textarea');d.innerHTML=x.replace(/<[^>]+>/g,'');return'"'+d.value.replace(/"/g,'""')+'"'};return[[q('tiempo ('+(has.tu??'s')+')'),...has.s.map(s=>q(s[0]))].join(','),...hist.map(a=>a.map(v=>+v.toPrecision(10)).join(','))].join('\n')}
-async function exportar(b){const t=csv(),n='lab-'+cur.id+'.csv',say=x=>{const o=b.dataset.t||=b.textContent;b.textContent=x;setTimeout(()=>b.textContent=o,1800)};const d=await dl;if(d)try{await d.save({filename:n,data:t});return say('Listo')}catch(e){}if(!window.claude){const u=URL.createObjectURL(new Blob([t],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);return say('Descargado')}try{await navigator.clipboard.writeText(t);say('Copiado al portapapeles')}catch{say('No se pudo exportar')}}
-let dl=null;
+function csv(){if(sim.csv)return sim.csv();const has=pl(),q=x=>{const d=document.createElement('textarea');d.innerHTML=x.replace(/<[^>]+>/g,'');return'"'+d.value.replace(/"/g,'""')+'"'};return[[q('tiempo ('+(has.tu??'s')+')'),...has.s.map(s=>q(s[0]))].join(','),...hist.map(a=>a.map(v=>+v.toPrecision(10)).join(','))].join('\n')}
+async function exportar(b){const t=csv(),n='lab-'+cur.id+'.csv',say=x=>{const o=b.dataset.t||=b.textContent;b.textContent=x;setTimeout(()=>b.textContent=o,1800)};try{await Pagina.guardar(n,t,'text/csv');return say('Listo')}catch(e){}try{await navigator.clipboard.writeText(t);say('Copiado al portapapeles')}catch{say('No se pudo exportar')}}
 const N_H=360;
 const run=x=>{playing=x;const b=$('play');b.innerHTML=ic(x?'<path d="M8 5v14M16 5v14" stroke-width="4"/>':'<path d="M7 4l12 8-12 8z" fill="currentColor"/>')+(x?'Pausa':'Correr')};
 function save(){try{localStorage.setItem('lab3d',JSON.stringify({id:cur.id,store}))}catch{}}
@@ -140,7 +143,7 @@ let rt=0;
 function frame(now){requestAnimationFrame(frame);const s=Math.min(.05,(now-last)/1000||0);last=now;if(home)return;if(playing){clock+=s*Math.min(speed,2);advance(s*speed)}render(s);rt+=s;if(rt>.12){rt=0;readout();chart()}}
 function render(s=1){const k=1-Math.exp(-s*12);const lim=cur.lim||[2,300];goal.r=Math.min(lim[1],Math.max(lim[0],goal.r));for(const q of['r','az','el'])view[q]+=(goal[q]-view[q])*k;view.t.lerp(goal.t,k);
  const c=Math.cos(view.el);cam.position.set(view.t.x+view.r*c*Math.sin(view.az),view.t.y+view.r*Math.sin(view.el),view.t.z+view.r*c*Math.cos(view.az));cam.lookAt(view.t);cam.near=Math.max(.02,view.r*.005);cam.far=2500;cam.updateProjectionMatrix();cam.updateMatrixWorld();
- sim.draw?.();ren.render(scene,cam);
+ sim.draw?.();sim.pinta?sim.pinta(ren,scene,cam):ren.render(scene,cam);
  const q=V();for(const l of labels){q.copy(l.p).project(cam);const on=l.on&&q.z<1&&Math.abs(q.x)<1.05&&Math.abs(q.y)<1.05;l.e.hidden=!on;if(on)l.e.style.transform=`translate(${(q.x*.5+.5)*W+8}px,${(-q.y*.5+.5)*H-l.dy}px)`}}
 // Punto del plano y=0 bajo el puntero
 function ray(e){const b=$('stage').getBoundingClientRect(),r=new T.Raycaster();r.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);return r}
@@ -154,14 +157,17 @@ function input(el){const ps=new Map();let moved=0,aim=null,pinch=0,grab=false;
   if(aim){const h=hit(e);if(h)sim.aiming?.(aim,h);return}
   if(e.buttons&2||e.shiftKey){const s=view.r*.0011,r=V(1,0,0).applyQuaternion(cam.quaternion),u=V(0,1,0).applyQuaternion(cam.quaternion);if(!cur.fix)goal.t.addScaledVector(r,-dx*s).addScaledVector(u,dy*s);return}
   goal.az-=dx*.0062;goal.el=Math.min(1.55,Math.max(-1.5,goal.el+dy*.0062))});
- const up=e=>{if(!ps.delete(e.pointerId))return;if(grab){grab=false;sim.drop?.(moved>4)}else if(aim){const h=e.type==='pointerup'&&hit(e);sim.aiming?.(null);if(h)sim.launch?.(aim,h);aim=null}else if(moved<6&&e.type==='pointerup'&&!ps.size&&sim.click){const h=hit(e);if(h)sim.click(h)}};
+ const up=e=>{if(!ps.delete(e.pointerId))return;if(grab){grab=false;sim.drop?.(moved>4)}else if(aim){const h=e.type==='pointerup'&&hit(e);sim.aiming?.(null);if(h)sim.launch?.(aim,h);aim=null}else if(moved<6&&e.type==='pointerup'&&!ps.size&&sim.tap)sim.tap(ray(e));else if(moved<6&&e.type==='pointerup'&&!ps.size&&sim.click){const h=hit(e);if(h)sim.click(h)}};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
  el.addEventListener('wheel',e=>{e.preventDefault();goal.r*=Math.exp(Math.max(-100,Math.min(100,e.deltaY))*.0014)},{passive:false})}
+const valida=(d,o)=>{const c={};for(const q of d.p){if(!Object.hasOwn(o,q.k))continue;const v=o[q.k];if(v!=null&&typeof v===typeof q.v&&(!q.doc||q.ok(v))&&(!q.num||isFinite(v))&&(!q.o||q.o.some(z=>z[0]===v))&&(!q.r||(v>=q.r[0]&&v<=q.r[1])))c[q.k]=v}return c};
+const abre=(id,p)=>{store[id]=p;portada(false);load(id);run(true)};
+const ruta=()=>{const id=location.hash.slice(1);if(id.includes('~'))return Pagina.abrir();if(defs.some(d=>d.id===id)){const v=home;portada(false);if(cur?.id!==id)load(id);else if(v)chart()}else if(!id||id==='inicio')portada(true)};
 function start(){
  const gs=Object.keys(Areas),ai=g=>`<svg class="i" viewBox="0 0 32 32">${Areas[g].i}</svg>`,sl=g=>'area-'+gs.indexOf(g);
  $('rail').innerHTML=`<button data-home="1">${ic('<path d="M3 11l9-8 9 8M6 9v11h12V9"/>')}Inicio</button>`+gs.map(g=>`<button data-g="${g}" style="--c:${Areas[g].c}">${ai(g)}<span>${g==='Electromagnetismo'?'Electro':g}</span></button>`).join('');
  $('rail').onclick=e=>{const b=e.target.closest('button');if(!b)return;location.hash=b.dataset.home?'inicio':ult[b.dataset.g]||defs.find(d=>d.g===b.dataset.g).id};
- $('chips').innerHTML=gs.map(g=>`<a href="#${sl(g)}" style="--c:${Areas[g].c}">${ai(g)}${g}</a>`).join('');$('chips').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();document.getElementById(a.hash.slice(1)).scrollIntoView()}};
+ $('chips').innerHTML='<a href="#retos" style="--c:#fff">'+ic('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>')+'Retos</a>'+gs.map(g=>`<a href="#${sl(g)}" style="--c:${Areas[g].c}">${ai(g)}${g}</a>`).join('');$('chips').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();document.getElementById(a.hash.slice(1)).scrollIntoView()}};
  $('areas').innerHTML=gs.map(g=>`<section class="area" id="${sl(g)}" style="--c:${Areas[g].c}"><header>${ai(g)}<div><h2>${g}</h2><p>${Areas[g].f}</p></div></header><div class="cards">${defs.filter(d=>d.g===g).map(d=>`<a class="card" href="#${d.id}"><span><img src="img/${d.id}.webp" alt="" loading="lazy" width="900" height="600"></span><b>${d.n}${ic(FLE)}</b><p>${Guia[d.id].c}</p></a>`).join('')}</div></section>`).join('');portada(true);
  $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){pest(t);$('cont').scrollTop=0}};
  $('orig').onclick=()=>{for(const q of cur.p)P[q.k]=q.doc?clone(q.v):q.v;for(const b of $('try').children)b.removeAttribute('aria-pressed');panel();build();save()};$('par').addEventListener('toggle',e=>{if(e.target.matches('.mas'))mas=e.target.open},true);
@@ -171,19 +177,20 @@ function start(){
  scene=new T.Scene();cam=new T.PerspectiveCamera(40,1,.1,2500);root=new T.Group();scene.add(root);sun=new T.DirectionalLight('#fff1e2',2.6);sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:50});hemi=new T.HemisphereLight('#dff0f6','#5b3a38',1.2);scene.add(sun,hemi);
  view.t=V();goal.t=V();input(ren.domElement);new ResizeObserver(()=>{resize();chart()}).observe($('stage'));
  $('play').onclick=()=>run(!playing);$('reset').onclick=build;$('cam').onclick=()=>center();$('step').onclick=()=>{run(false);acc=0;advance(1/30);readout();chart()};
- dl=window.claude?.use?Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(r,8000,null))]).catch(()=>null):Promise.resolve(null);$('exp').onclick=e=>exportar(e.currentTarget);$('big').onclick=()=>grande(!big);$('plot').addEventListener('pointermove',e=>{const b=$('plot').getBoundingClientRect();hov=(e.clientX-b.left)/b.width;chart()});$('plot').addEventListener('pointerleave',()=>{hov=null;chart()});
+ $('exp').onclick=e=>exportar(e.currentTarget);$('big').onclick=()=>grande(!big);$('plot').addEventListener('pointermove',e=>{const b=$('plot').getBoundingClientRect();hov=(e.clientX-b.left)/b.width;chart()});$('plot').addEventListener('pointerleave',()=>{hov=null;chart()});
  fill($('speed'));$('speed').oninput=e=>{fill(e.target);speed=2**+e.target.value;$('spv').textContent=(speed<1?'1/'+Math.round(1/speed):f(speed,speed%1?1:0))+'×'};
  $('par').addEventListener('input',e=>{const k=e.target.dataset.k;if(e.target.type==='range')fill(e.target);if(k)setP(k,e.target.type==='checkbox'?e.target.checked:/range|number/.test(e.target.type)?(isFinite(e.target.valueAsNumber)?e.target.valueAsNumber:P[k]):e.target.value)});
  $('par').addEventListener('click',e=>{const a=e.target.dataset.a;if(a!=null)cur.acts[a][1](sim,P)});
  $('try').addEventListener('click',e=>{const bt=e.target.closest('button'),i=bt?.dataset.i;if(i==null)return;for(const b of $('try').children)b===bt?b.setAttribute('aria-pressed','true'):b.removeAttribute('aria-pressed');for(const q of cur.p)P[q.k]=q.doc?clone(q.v):q.v;Object.assign(P,clone(cur.tries[i][1]));if(cur.tries[i][2]){const c=cur.tries[i][2];goal.r=c[0];goal.az=c[1];goal.el=c[2]}panel();build();run(true);save()});
  addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON|TEXTAREA|^A$/.test(e.target.tagName))return;if(home)return;if(e.key===' '){e.preventDefault();run(!playing)}else if(e.key==='r')build();else if(e.key==='ArrowLeft')goal.az-=.12;else if(e.key==='ArrowRight')goal.az+=.12;else if(e.key==='ArrowUp')goal.el=Math.min(1.55,goal.el+.08);else if(e.key==='ArrowDown')goal.el=Math.max(-1.5,goal.el-.08)});
- addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(defs.some(d=>d.id===id)){const v=home;portada(false);if(id!==cur.id)load(id);else if(v)chart()}else if(!id||id==='inicio')portada(true)});
+ addEventListener('hashchange',ruta);Pagina.start();
  const h=window.claude?.hot;h?.snapshot?.(()=>({id:home?null:cur.id,store}));
- const boot=d=>{let s=d;if(!s?.store)try{s=JSON.parse(localStorage.getItem('lab3d'))}catch{}for(const x of defs){const o=s?.store?.[x.id];if(!o)continue;const c=store[x.id]={};for(const q of x.p){const v=o[q.k];if(v!=null&&typeof v===typeof q.v&&(!q.doc||q.ok(v))&&(!q.num||isFinite(v))&&(!q.o||q.o.some(z=>z[0]===v))&&(!q.r||(v>=q.r[0]&&v<=q.r[1])))c[q.k]=v}}
-  const id=location.hash.slice(1);const va=defs.some(x=>x.id===id)?id:d?.store?d.id:null;visto=!!s?.id;load(va||s?.id);portada(!va);run(!matchMedia('(prefers-reduced-motion:reduce)').matches);if(!Lab.manual)requestAnimationFrame(frame)};
+ const boot=d=>{let s=d;if(!s?.store)try{s=JSON.parse(localStorage.getItem('lab3d'))}catch{}for(const x of defs){const o=s?.store?.[x.id];if(!o)continue;store[x.id]=valida(x,o)}
+  const id=location.hash.slice(1);const va=defs.some(x=>x.id===id)?id:d?.store?d.id:null;visto=!!s?.id;load(va||s?.id);portada(!va);if(id.includes('~'))Pagina.abrir();run(!matchMedia('(prefers-reduced-motion:reduce)').matches);if(!Lab.manual)requestAnimationFrame(frame)};
  h?.ready?h.ready(boot):boot(h?.data)}
-return{add:d=>defs.push(d),start,f,fx,sup,V,put,mat,ball,box,cyl,rod,floor,line,ring,label,glow,star,hole,sky,sheet,well,rk4,kepler,tempColor,canvasTex,noise3,HOT,ICE,SAND,ROSE,LIME,
+return{add:d=>defs.push(d),start,f,fx,sup,V,put,mat,ball,box,cyl,rod,floor,line,segs,ring,label,glow,star,hole,sky,sheet,well,rk4,kepler,tempColor,canvasTex,noise3,HOT,ICE,SAND,ROSE,LIME,
  get T(){return T},get cam(){return cam},get goal(){return goal},get view(){return view},get time(){return time},get clock(){return clock},get root(){return root},setP,panel,build,run:x=>run(x),save,clone,sound,get hist(){return hist},pxh:()=>H*dprNow/Math.tan(cam.fov*Math.PI/360)*.5,get th(){return th},get playing(){return playing},get P(){return P},get sim(){return sim},
+ api:{get cur(){return cur},get ren(){return ren},defs,valida,abre,ruta,pest},render,
  // para pruebas
  test:{load:id=>{portada(false);load(id)},portada,pest,advance,render,readout,chart,get sim(){return sim},get P(){return P},defs}}
 })();
