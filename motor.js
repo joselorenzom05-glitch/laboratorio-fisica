@@ -137,7 +137,7 @@ function setP(k,v){const q=cur.p.find(x=>x.k===k);P[k]=v;const o=$('p-'+cur.id+'
 function setDpr(x){dprNow=x;ren.setPixelRatio(x);resize()}
 function resize(){W=$('stage').clientWidth||1;H=$('stage').clientHeight||1;ren.setSize(W,H,false);resV.set(W*dprNow,H*dprNow);cam.aspect=W/H;const a=W/H;cam.fov=a<1.3?2*Math.atan(Math.tan(20*Math.PI/180)*1.3/a)*180/Math.PI:40;cam.updateProjectionMatrix()}
 let next=0;const rec=()=>{const v=sim.sample();hist.push([time*(sim.ts||1),...v]);if(hist.length>24000)hist.splice(0,4000)};
-function advance(s){const dt=sim.dt||cur.dt,m=cur.max||400,ev=sim.every,t0=performance.now();acc+=s*(sim.rate||cur.rate||1);let n=0;while(acc>=dt&&n<m){sim.step?.(dt);time+=dt;acc-=dt;n++;if(ev&&time>=next-1e-9){rec();next+=ev}if(!Lab.manual&&!(n&7)&&performance.now()-t0>22)break}if(acc>dt*3)acc=0;
+function advance(s){const dt=sim.dt||cur.dt,m=cur.max||400,ev=sim.every,t0=performance.now();acc+=s*(sim.rate||cur.rate||1);let n=0;while(acc>=dt&&n<m){sim.step?.(dt);time+=dt;acc-=dt;n++;if(ev&&time>=next-1e-9){rec();next+=ev}if(!Lab.manual&&performance.now()-t0>15)break}if(acc>dt*3)acc=0;
  if(!ev&&pl()&&sim.sample&&n){histT+=s;if(histT>.03){histT=0;rec()}}}
 let rt=0;
 function frame(now){requestAnimationFrame(frame);const s=Math.min(.05,(now-last)/1000||0);last=now;if(home)return;if(playing){clock+=s*Math.min(speed,2);advance(s*speed)}render(s);rt+=s;if(rt>.12){rt=0;readout();chart()}}
