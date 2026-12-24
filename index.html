@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Laboratorio de física 3D</title>
-<meta name="description" content="Laboratorio de física interactivo en 3D con 27 simulaciones: péndulos, ondas, óptica, constructor de sistemas mecánicos, electromagnetismo, mecánica cuántica, baterías de ion-litio, cristales y rayos X, dinámica molecular, túnel de viento, N cuerpos, sistema solar, agujeros negros y su fusión. Tiene recorridos guiados, retos, enlaces para compartir, foto, video y versión en inglés.">
+<meta name="description" content="Laboratorio de física interactivo en 3D con 34 simulaciones: péndulos, ondas, óptica, sonido y Fourier, constructor de sistemas mecánicos, electromagnetismo, mecánica cuántica, diseñador de materiales con las 230 simetrías, rayos X y ajuste de red, visor de Quantum ESPRESSO, baterías de ion-litio, celdas solares, perovskitas, superconductores, calor, dinámica molecular, túnel de viento, N cuerpos, sistema solar y agujeros negros. Tiene recorridos guiados, retos, enlaces para compartir, foto, video y versión en inglés.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Unbounded:wght@500..800&display=swap">
 <style>
@@ -136,6 +136,7 @@ details.mas summary{display:flex;align-items:center;gap:8px;min-height:44px;font
 .list{display:grid;gap:6px;margin:0 0 9px}.list button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 12px;font-size:15px}.list button:hover{transform:translateX(4px)}.list button[aria-pressed=true]{background:var(--acc);color:var(--on)}.list button[aria-pressed=true] small{color:inherit}.list i{width:14px;height:14px;border-radius:50%;flex:none}.list small{margin-left:auto;color:var(--dim);font-size:13.5px;text-align:right}
 fieldset{border:0;background:#0000003d;border-radius:16px;margin:0 0 12px;padding:13px 14px 15px;animation:abre .24s ease-out}@keyframes abre{from{transform:translateY(-6px);opacity:0}}
 label.file{display:flex!important;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:8px 14px;border-radius:12px;background:var(--up);font-weight:600;font-size:15px;cursor:pointer;margin:0 0 9px;text-align:center;transition:background .18s,transform .16s}label.file:hover{background:var(--up2);transform:translateY(-2px)}label.file input{position:absolute;width:1px!important;height:1px;min-height:0!important;padding:0!important;opacity:0}label.file:focus-within{outline:3px solid #fff}
+.tab{display:grid;margin:0 0 10px}.tab div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff17;font-size:15px}.tab dt{color:var(--dim)}.tab dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.tab small{display:block;font-weight:500;color:var(--dim);font-size:13px}.at{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr)) 40px;gap:5px;margin-bottom:6px}.at input{padding:0 6px!important;font-size:14.5px!important}.at button{padding:0;min-height:44px;background:none;color:#ffb0a6}#ext pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0000003d;border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.45;margin:8px 0}
 legend{float:left;width:100%;font-weight:700;font-size:16px;margin-bottom:7px}legend+*{clear:both}.del{color:#ffb0a6}.hint{font-size:14.5px;color:var(--dim);margin:10px 0 6px}
 @media(max-width:1060px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 304px}#rail{grid-column:1/-1;flex-direction:row;padding:8px 10px 0;overflow-x:auto}#rail button{display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 13px;flex:none;font-size:14.5px}#rail svg{width:22px;height:22px}#stage{margin-left:10px}#bar label span:first-child,#bar .tx{display:none}#hud dd{font-size:17px}}
 @media(max-width:860px){#step{display:none!important}#bar input{width:58px}#bar label{padding:0 10px}#bar{gap:6px}#bar #play{min-width:0;padding:0 18px 0 15px}}
@@ -171,26 +172,30 @@ legend{float:left;width:100%;font-weight:700;font-size:16px;margin-bottom:7px}le
 <section data-s="medir"><h2>Mediciones en vivo</h2><dl id="read"></dl><div id="plotbox"><h2 id="plt"></h2><canvas id="plot"></canvas><div id="key"></div><div class="row"><button id="big">Ver en grande</button><button id="exp">Exportar datos</button></div></div></section>
 <section data-s="saber"><div class="paso"><b><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Fíjate en esto</b><span id="mira"></span></div><h2>Qué está pasando</h2><p id="txt"></p><h2>La ecuación</h2><div id="eq"></div><dl id="sim"></dl></section>
 </div></aside></div>
-<script src="three.min.js?v=4"></script>
-<script src="guia.js?v=4"></script>
-<script src="nucleo.js?v=4"></script>
-<script src="idioma.js?v=4"></script>
-<script src="recorridos.js?v=4"></script>
-<script src="pagina.js?v=4"></script>
-<script src="motor.js?v=4"></script>
-<script src="mecanica.js?v=4"></script>
-<script src="constructor.js?v=4"></script>
-<script src="campos.js?v=4"></script>
-<script src="cuantica.js?v=4"></script>
-<script src="elementos.js?v=4"></script>
-<script src="nucleo2.js?v=4"></script>
-<script src="optica.js?v=4"></script>
-<script src="materiales.js?v=4"></script>
-<script src="calor.js?v=4"></script>
-<script src="gravedad.js?v=4"></script>
-<script src="ncuerpos.js?v=4"></script>
-<script src="lente.js?v=4"></script>
-<script src="relatividad.js?v=4"></script>
-<script src="fusion.js?v=4"></script>
+<script src="three.min.js?v=5"></script>
+<script src="guia.js?v=5"></script>
+<script src="nucleo.js?v=5"></script>
+<script src="idioma.js?v=5"></script>
+<script src="recorridos.js?v=5"></script>
+<script src="pagina.js?v=5"></script>
+<script src="motor.js?v=5"></script>
+<script src="mecanica.js?v=5"></script>
+<script src="constructor.js?v=5"></script>
+<script src="campos.js?v=5"></script>
+<script src="cuantica.js?v=5"></script>
+<script src="elementos.js?v=5"></script>
+<script src="nucleo2.js?v=5"></script>
+<script src="tablas.js?v=5"></script>
+<script src="nucleo3.js?v=5"></script>
+<script src="optica.js?v=5"></script>
+<script src="materiales.js?v=5"></script>
+<script src="taller.js?v=5"></script>
+<script src="calor.js?v=5"></script>
+<script src="extra.js?v=5"></script>
+<script src="gravedad.js?v=5"></script>
+<script src="ncuerpos.js?v=5"></script>
+<script src="lente.js?v=5"></script>
+<script src="relatividad.js?v=5"></script>
+<script src="fusion.js?v=5"></script>
 <script>Lab.start()</script>
 </body></html>

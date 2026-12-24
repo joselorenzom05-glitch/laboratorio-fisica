@@ -5,7 +5,7 @@ const Fis2=(()=>{
 const FA=96485.33212,RG=8.314462618,tanh=Math.tanh;
 const Un=x=>1.9793*Math.exp(-39.3631*x)+.2482-.0909*tanh(29.8538*(x-.1234))-.04478*tanh(14.9159*(x-.2769))-.0205*tanh(30.4444*(x-.6103));
 const Up=x=>-.809*x+4.4875-.0428*tanh(18.5138*(x-.5542))-17.7326*tanh(15.789*(x-.3117))+17.5842*tanh(15.9308*(x-.312));
-const G={A:.1027,Ln:85.2e-6,Ls:12e-6,Lp:75.6e-6,Rn:5.86e-6,Rp:5.22e-6,en:.25,es:.47,ep:.335,an:.75,ap:.665,cn:33133,cp:63104,Dn:3.3e-14,Dp:4e-15,tp:.2594,mn:6.48e-7,mp:3.42e-6,sn:215,sp:.18,m:.0684,Cp:1000,S:.00531,xn0:.0279,xn1:.9014,xp0:.9084,xp1:.27};
+const G={A:.1027,Ln:85.2e-6,Ls:12e-6,Lp:75.6e-6,Rn:5.86e-6,Rp:5.22e-6,en:.25,es:.47,ep:.335,an:.75,ap:.665,cn:33133,cp:63104,Dn:3.3e-14,Dp:4e-15,tp:.2594,mn:6.48e-7,mp:3.42e-6,sn:215,sp:.18,m:.0684,Cp:1000,S:.00531,xn0:.0279,xn1:.9014,xp0:.85295,xp1:.27};
 const kap=c=>{c/=1000;return .1297*c**3-2.51*c**1.5+3.329*c},De=c=>{c/=1000;return Math.max(3e-11,8.794e-11*c*c-3.972e-10*c+4.862e-10)};
 // difusión radial implícita en volúmenes finitos: devuelve concentración en la superficie
 function radial(c,D,R,j,dt,w){const n=c.length,h=R/n;for(let i=0;i<n;i++){const a=i*h,b=a+h,V=(b**3-a**3)/3,A=i?D*a*a/h:0,B=i<n-1?D*b*b/h:0,l=-A*dt/V,u=-B*dt/V,d=1-l-u,r=c[i]-(i===n-1?j*R*R*dt/V:0);if(i){const q=d-l*w[i-1];w[i]=u/q;c[i]=(r-l*c[i-1])/q}else{w[0]=u/d;c[0]=r/d}}for(let i=n-2;i>=0;i--)c[i]-=w[i]*c[i+1];return c[n-1]-j*h/2/D}
