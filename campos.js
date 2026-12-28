@@ -2,7 +2,7 @@
 {
 const L=Lab,F=Fis,{f,V,HOT,ICE,SAND,ROSE,LIME}=L,PI=Math.PI,rad=PI/180,c0=299792458,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sci=(x,u,d=2)=>{if(!isFinite(x))return'–';if(!x)return'0 '+u;const P=[[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']],a=Math.abs(x),q=P.find(p=>a>=p[0]*.9995)||P[8];return f(x/q[0],d)+' '+q[1]+u};
-const PA={e:['Electrón',-1,510998.95],p:['Protón',1,938272088],a:['Partícula alfa',2,3727379406],u:['Muon negativo',-1,105658375]};
+const PA={e:['Electrón',-1,510998.95],p:['Protón',1,938272088],a:['Partícula alfa',2,3727379406],u:['Muon negativo',-1,105658375]};window.PartCargada=PA;
 // q B L /(m c) con m en eV: κ = Z·B·L·c / (mc² en eV)
 L.add({id:'particula',g:'Electromagnetismo',n:'Partícula en campos',eq:'dp/dt = q (E + v × B),&nbsp; p = γ m v',space:1,dt:1/240,max:60,cam:[19,.5,.35],
  txt:'La fuerza magnética solo cambia la dirección, así que la partícula gira en hélice alrededor de las líneas de campo. Si el campo se aprieta, la partícula rebota como en un espejo: así funcionan los cinturones de Van Allen y parte del confinamiento en un tokamak. La dinámica es relativista exacta en campos externos fijos; no incluye la radiación que emitiría la partícula al girar.',

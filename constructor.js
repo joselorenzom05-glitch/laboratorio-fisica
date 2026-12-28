@@ -98,5 +98,6 @@ L.add({id:'constructor',g:'Mecánica',n:'Constructor mecánico',eq:'F = m a,&nbs
   const t=el.querySelector('#e-json'),say=el.querySelector('#e-say');if(x==='copy'){t.hidden=false;t.value=JSON.stringify({g:p.g,med:p.med,vi:p.vi,pl:p.pl,su:p.su,doc:d});t.select();navigator.clipboard?.writeText(t.value).then(()=>say.textContent='Copiado al portapapeles.').catch(()=>say.textContent='Selecciona el texto y cópialo.')}
   if(x==='load'){if(t.hidden||!t.value.trim()){t.hidden=false;t.value='';t.placeholder='Pega aquí el texto y vuelve a tocar «Cargar texto».';t.focus();return}try{const j=JSON.parse(t.value);if(!ok(j.doc))throw 0;push();p.doc=j.doc;if(isFinite(j.g))p.g=+j.g;if(MED[j.med])p.med=j.med;if(isFinite(j.vi))p.vi=+j.vi;p.pl=!!j.pl;p.su=j.su!==false;L.save();L.run(false);L.build();L.panel()}catch{say.textContent='Ese texto no es un sistema válido.'}}}}
 });
+window.Mec={O,C,M,D,rampa,sel:()=>sel};
 let grabbed=null;const push=()=>{undo.push(JSON.stringify(L.P.doc));if(undo.length>40)undo.shift()};
 }

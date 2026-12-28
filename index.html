@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Laboratorio de física 3D</title>
-<meta name="description" content="Laboratorio de física interactivo en 3D con 35 simulaciones: péndulos, ondas, óptica, sonido y Fourier, constructor de sistemas mecánicos, electromagnetismo, mecánica cuántica, diseñador de materiales con las 230 simetrías, rayos X y ajuste de red, visor de Quantum ESPRESSO, baterías de ion-litio, celdas solares, perovskitas, superconductores, calor, dinámica molecular de materiales reales con salida a LAMMPS, túnel de viento, N cuerpos, sistema solar y agujeros negros. Tiene recorridos guiados, retos, enlaces para compartir, foto, video y versión en inglés.">
+<meta name="description" content="Laboratorio de física interactivo en 3D con 42 simulaciones: péndulos, ondas, óptica, sonido y Fourier, constructor de sistemas mecánicos, electromagnetismo, mecánica cuántica, computación cuántica con circuitos y algoritmos, más de 200 fórmulas que se despejan paso a paso, diseñador de materiales con las 230 simetrías, rayos X y ajuste de red, visor de Quantum ESPRESSO, baterías de ion-litio, celdas solares, perovskitas, superconductores, calor, dinámica molecular de materiales reales con salida a LAMMPS, túnel de viento, N cuerpos, sistema solar y agujeros negros. Tiene recorridos guiados, retos, enlaces para compartir, foto, video y versión en inglés.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Unbounded:wght@500..800&display=swap">
 <style>
@@ -23,6 +23,13 @@ button:disabled{opacity:.4;pointer-events:none}
 .go:hover{background:color-mix(in oklab,var(--acc) 84%,#fff);box-shadow:0 7px 0 var(--low)}
 .go:active{box-shadow:0 1px 0 var(--low);transform:translateY(3px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html,.scr{scroll-behavior:auto!important}}
+.ma{font-family:var(--m);font-weight:500;font-size:1.1em;white-space:nowrap;display:inline-block;line-height:1.25;vertical-align:middle}.ma.bl{display:block;width:max-content;margin:0 auto}.ma sub,.ma sup{font-size:.68em;line-height:0}.ma sup .fr,.ma sub .fr{vertical-align:middle}.ma .o{margin:0 .28em}.ma .fn{font-style:normal}.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em}.fr>span{padding:.08em .22em}.fr>span+span{border-top:1.5px solid}.rz{display:inline-flex;align-items:stretch;vertical-align:middle}.rz svg{width:.62em;flex:none;min-height:1.1em;fill:none;stroke:currentColor;stroke-width:1.5;margin-right:-1px}.rz>span{border-top:1.5px solid;padding:.1em .16em 0 .12em}.pr{display:inline-flex;align-items:center;vertical-align:middle;position:relative;padding:0 .34em;margin:0 .06em}.pr::before,.pr::after{content:'';position:absolute;top:.05em;bottom:.05em;width:.26em;border:0 solid;border-radius:60%/50%}.pr::before{left:0;border-left-width:1.7px;border-top-right-radius:0;border-bottom-right-radius:0}.pr::after{right:0;border-right-width:1.7px;border-top-left-radius:0;border-bottom-left-radius:0}.fo{background:#0000003d;border-radius:16px;padding:16px 12px;font-size:21px;overflow-x:auto}.ti{margin:6px 0 10px!important}.vo{display:inline-flex;align-items:center;gap:7px;background:none;min-height:44px;padding:0 6px;font-size:15px;color:var(--dim)}
+.bq,.pq{width:100%;min-height:48px;background:var(--up);border:0;border-radius:13px;padding:0 14px;font-size:16px;color:var(--ink)}.fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:9px;margin:10px 0 20px}.fx{display:grid;gap:7px;text-align:left;padding:12px 14px;white-space:normal;align-content:start;overflow:hidden}.fx b{font-weight:600;font-size:15px;line-height:1.3}.fx .ma{font-size:17px;color:color-mix(in oklab,var(--acc) 60%,#fff);max-width:100%;overflow:hidden;justify-self:start}
+.ct{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px}.ct li>span:last-child{color:var(--dim);margin-left:7px}.vs{display:grid;gap:6px;margin:0 0 12px}.vr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:3px 8px;align-items:center;background:#0000002e;border-radius:13px;padding:8px 10px}.vr .ma{font-size:20px}.vr>button{grid-row:1/3;min-height:48px;padding:0;font-size:19px}.vr label{grid-column:2/4;font-size:14px;line-height:1.3;color:var(--dim)}.vr input,.vr output{grid-column:2;min-width:0;width:100%;min-height:42px;background:var(--up);border:0;border-radius:10px;padding:0 11px;font-size:16.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.vr output{display:flex;align-items:center;background:none;color:var(--acc);font-weight:700}.vr select{grid-column:3;width:auto;max-width:118px;min-height:42px;font-size:15px}.vr .un{grid-column:3;font-size:15px;padding:0 6px;color:var(--dim)}.vr.sol{background:color-mix(in oklab,var(--acc) 17%,#0000)}.vr>button[aria-pressed=true]{background:var(--acc);color:var(--on)}.vr .mm{grid-column:2;grid-row:3;justify-self:end;margin-right:-2px;color:var(--dim)}.vr .ie{grid-column:3;grid-row:3;width:100px;min-height:38px;font-size:15px}
+.rs .gr{margin:0;font:600 21px/1.35 var(--t);overflow-wrap:anywhere}.rs .gr b{color:var(--acc);font-weight:700}.rs .gr span{font-size:17px}.av{margin:0;background:#ffffff14;border-radius:12px;padding:11px 13px;font-size:15.5px}.pa ol{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:9px}.pa ol>li{counter-increment:p;background:#0000002e;border-radius:13px;padding:11px 13px 12px 44px;position:relative;overflow-x:auto}.pa ol>li::before{content:counter(p);position:absolute;left:12px;top:11px;width:23px;height:23px;border-radius:50%;background:var(--acc);color:var(--on);font-weight:700;font-size:13.5px;display:grid;place-items:center}.pa p{margin:0 0 5px;font-size:15.5px;line-height:1.45}.pa ul{margin:4px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.75}.pa .ma{font-size:18.5px}.pa .ma.bl{margin:0}.pa p .ma{font-size:17px}
+.gc{background:#0000003d;border-radius:16px;padding:12px 14px}.gc label{font-size:14px;color:var(--dim)}.gc select{margin-top:5px}.gc canvas{display:block;width:100%;height:170px;margin-top:10px}.gu{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}.gu .hint{flex-basis:100%;margin:0}.gu button{min-height:40px;padding:4px 12px;font-size:14.5px}.pe{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}.pe .pq{flex:1 1 200px;width:auto}
+.pz{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.pz button{min-height:44px;padding:0;font-weight:700;color:var(--g)}.pz button[aria-pressed=true]{background:var(--g);color:#14111f}.ci{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--n),44px);grid-auto-columns:44px;gap:5px;overflow-x:auto;background:#0000003d;border-radius:14px;padding:10px;margin:0 0 10px;align-items:center}.ci b{font-size:14px;color:var(--dim);position:sticky;left:-10px;background:#17131f;padding:4px 2px;z-index:1}.ci button{min-height:0;height:42px;width:42px;padding:0;font-weight:700;font-size:15px;color:#14111f;background:var(--g,#ffffff12)}.ci button:hover{transform:none;outline:2px solid #fff8}.ci .sl{outline:2px solid #fff}
+#formu{position:fixed;inset:0;z-index:30;background:#14111f;overflow:auto;--acc:#ffc83d;padding:clamp(14px,3vw,40px) clamp(14px,5vw,64px) 60px}#formu>*{max-width:1080px;margin-inline:auto}#formu header{display:grid;gap:8px;margin-bottom:20px}#formu header a{display:inline-flex;align-items:center;gap:7px;color:#d3cde2;text-decoration:none;font-weight:600;min-height:44px;justify-self:start}#formu header h2{font:700 clamp(24px,3.4vw,38px)/1.08 var(--t);margin:0}#formu header p{margin:6px 0 0;font-size:17px;color:#d3cde2}#formu .ch{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}#formu .ch button{min-height:42px;padding:4px 14px;border-radius:99px;font-size:15px}#formu .ch button[aria-pressed=true]{background:var(--c);color:#16121f}#formu .vs{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}#formu .fo{font-size:27px}
 </style></head><body>
 
 <style>
@@ -138,7 +145,7 @@ fieldset{border:0;background:#0000003d;border-radius:16px;margin:0 0 12px;paddin
 label.file{display:flex!important;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:8px 14px;border-radius:12px;background:var(--up);font-weight:600;font-size:15px;cursor:pointer;margin:0 0 9px;text-align:center;transition:background .18s,transform .16s}label.file:hover{background:var(--up2);transform:translateY(-2px)}label.file input{position:absolute;width:1px!important;height:1px;min-height:0!important;padding:0!important;opacity:0}label.file:focus-within{outline:3px solid #fff}
 .tab{display:grid;margin:0 0 10px}.tab div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff17;font-size:15px}.tab dt{color:var(--dim)}.tab dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.tab small{display:block;font-weight:500;color:var(--dim);font-size:13px}.at{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr)) 40px;gap:5px;margin-bottom:6px}.at input{padding:0 6px!important;font-size:14.5px!important}.at button{padding:0;min-height:44px;background:none;color:#ffb0a6}#ext pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0000003d;border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.45;margin:8px 0}
 legend{float:left;width:100%;font-weight:700;font-size:16px;margin-bottom:7px}legend+*{clear:both}.del{color:#ffb0a6}.hint{font-size:14.5px;color:var(--dim);margin:10px 0 6px}
-@media(max-width:1060px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 304px}#rail{grid-column:1/-1;flex-direction:row;padding:8px 10px 0;overflow-x:auto}#rail button{display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 13px;flex:none;font-size:14.5px}#rail svg{width:22px;height:22px}#stage{margin-left:10px}#bar label span:first-child,#bar .tx{display:none}#hud dd{font-size:17px}}
+@media(max-width:1060px){#tabs{padding:3px;gap:2px}#tabs button{padding:6px 3px;font-size:14px}#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 304px}#rail{grid-column:1/-1;flex-direction:row;padding:8px 10px 0;overflow-x:auto}#rail button{display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 13px;flex:none;font-size:14.5px}#rail svg{width:22px;height:22px}#stage{margin-left:10px}#bar label span:first-child,#bar .tx{display:none}#hud dd{font-size:17px}}
 @media(max-width:860px){#step{display:none!important}#bar input{width:58px}#bar label{padding:0 10px}#bar{gap:6px}#bar #play{min-width:0;padding:0 18px 0 15px}}
 @media(max-width:660px){#app{grid-template:auto minmax(0,1.15fr) minmax(0,1fr)/minmax(0,1fr)}#stage{margin:8px 8px 0}#pan{padding:8px}#cab{padding:13px 15px}#cab h1{font-size:18px;margin-bottom:4px}#cab p{font-size:15px}#exps{padding:10px}#hud{top:56px;left:10px;right:10px;max-width:none;grid-auto-flow:column;justify-content:start}#hud div:nth-child(3){display:none}#hud dd{font-size:15.5px}#bar{bottom:10px;gap:6px}#bar #play{min-width:0;min-height:48px;padding:0 17px}#step{display:none!important}#bar input{width:62px}#bar label{padding:0 10px}#stage #plotbox{bottom:68px;left:8px;right:8px}#cont{padding-top:12px}}
 #util{position:absolute;right:14px;top:68px;display:grid;gap:7px;justify-items:end;z-index:3}
@@ -165,40 +172,48 @@ legend{float:left;width:100%;font-weight:700;font-size:16px;margin-bottom:7px}le
 <aside id="pan">
 <header id="cab"><h1 id="name"></h1><p id="corto"></p></header>
 <div id="reto" hidden></div>
-<div id="tabs" role="tablist"><button role="tab" data-t="jugar">Jugar</button><button role="tab" data-t="armar">Armar</button><button role="tab" data-t="medir">Medir</button><button role="tab" data-t="saber">Aprender</button></div>
+<div id="tabs" role="tablist"><button role="tab" data-t="jugar">Jugar</button><button role="tab" data-t="armar">Armar</button><button role="tab" data-t="medir">Medir</button><button role="tab" data-t="resolver">Resolver</button><button role="tab" data-t="saber">Aprender</button></div>
 <div id="cont">
 <section data-s="jugar"><h2>Prueba esto</h2><div id="try"></div><h2>Muévele tú</h2><div id="par"></div><div class="row"><button id="orig">Volver a los valores iniciales</button></div></section>
 <section data-s="armar"><div id="ext"></div></section>
 <section data-s="medir"><h2>Mediciones en vivo</h2><dl id="read"></dl><div id="plotbox"><h2 id="plt"></h2><canvas id="plot"></canvas><div id="key"></div><div class="row"><button id="big">Ver en grande</button><button id="exp">Exportar datos</button></div></div></section>
+<section data-s="resolver"><div id="res"></div></section>
 <section data-s="saber"><div class="paso"><b><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Fíjate en esto</b><span id="mira"></span></div><h2>Qué está pasando</h2><p id="txt"></p><h2>La ecuación</h2><div id="eq"></div><dl id="sim"></dl></section>
 </div></aside></div>
-<script src="three.min.js?v=8"></script>
-<script src="guia.js?v=8"></script>
-<script src="nucleo.js?v=8"></script>
-<script src="idioma.js?v=8"></script>
-<script src="recorridos.js?v=8"></script>
-<script src="pagina.js?v=8"></script>
-<script src="motor.js?v=8"></script>
-<script src="mecanica.js?v=8"></script>
-<script src="constructor.js?v=8"></script>
-<script src="campos.js?v=8"></script>
-<script src="cuantica.js?v=8"></script>
-<script src="elementos.js?v=8"></script>
-<script src="nucleo2.js?v=8"></script>
-<script src="tablas.js?v=8"></script>
-<script src="nucleo3.js?v=8"></script>
-<script src="optica.js?v=8"></script>
-<script src="materiales.js?v=8"></script>
-<script src="taller.js?v=8"></script>
-<script src="nucleo4w.js?v=8"></script>
-<script src="nucleo4.js?v=8"></script>
-<script src="dinamica.js?v=8"></script>
-<script src="calor.js?v=8"></script>
-<script src="extra.js?v=8"></script>
-<script src="gravedad.js?v=8"></script>
-<script src="ncuerpos.js?v=8"></script>
-<script src="lente.js?v=8"></script>
-<script src="relatividad.js?v=8"></script>
-<script src="fusion.js?v=8"></script>
+<div id="formu" hidden><header><a href="#inicio"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Inicio</a><div><h2>Resolver un problema</h2><p>Escoge una fórmula, escribe tus datos y encuentra lo que falta, con el procedimiento.</p></div></header><div id="formu-c"></div></div>
+<script src="three.min.js?v=9"></script>
+<script src="guia.js?v=9"></script>
+<script src="nucleo.js?v=9"></script>
+<script src="idioma.js?v=9"></script>
+<script src="recorridos.js?v=9"></script>
+<script src="pagina.js?v=9"></script>
+<script src="motor.js?v=9"></script>
+<script src="mecanica.js?v=9"></script>
+<script src="constructor.js?v=9"></script>
+<script src="campos.js?v=9"></script>
+<script src="cuantica.js?v=9"></script>
+<script src="elementos.js?v=9"></script>
+<script src="nucleo2.js?v=9"></script>
+<script src="tablas.js?v=9"></script>
+<script src="nucleo3.js?v=9"></script>
+<script src="ecuaciones.js?v=9"></script>
+<script src="formulas.js?v=9"></script>
+<script src="nucleo5.js?v=9"></script>
+<script src="cuantica2.js?v=9"></script>
+<script src="optica.js?v=9"></script>
+<script src="materiales.js?v=9"></script>
+<script src="taller.js?v=9"></script>
+<script src="nucleo4w.js?v=9"></script>
+<script src="nucleo4.js?v=9"></script>
+<script src="dinamica.js?v=9"></script>
+<script src="computo.js?v=9"></script>
+<script src="calor.js?v=9"></script>
+<script src="extra.js?v=9"></script>
+<script src="gravedad.js?v=9"></script>
+<script src="ncuerpos.js?v=9"></script>
+<script src="lente.js?v=9"></script>
+<script src="relatividad.js?v=9"></script>
+<script src="fusion.js?v=9"></script>
+<script src="resolver.js?v=9"></script>
 <script>Lab.start()</script>
 </body></html>
